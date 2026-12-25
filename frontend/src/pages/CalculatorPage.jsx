@@ -12,13 +12,17 @@ export default function CalculatorPage() {
         keywords="interior design cost per sq ft zirakpur, interior cost calculator chandigarh, home interior cost estimator mohali, 3bhk interior budget zirakpur"
       />
       {/* Header Banner */}
-      <section className="bg-studio-soft border-b border-studio-border py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-4">
-          <span className="text-xs uppercase tracking-widest font-semibold text-studio-teal">
-            Financial Transparency
-          </span>
-          <h1 className="text-4xl sm:text-6xl font-serif text-studio-charcoal font-light leading-tight max-w-3xl">
-            Square Feet Interior Cost Estimator
+      <section className="relative bg-gradient-to-br from-studio-mist via-studio-canvas to-studio-coralLight/50 border-b border-studio-border py-20 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden architectural-grid">
+        <div className="pointer-events-none absolute -top-24 right-0 w-[420px] h-[420px] rounded-full orb-mineral" />
+        <div className="relative z-10 max-w-7xl mx-auto space-y-5">
+          <div className="inline-flex items-center space-x-3">
+            <span className="w-10 h-[1px] bg-studio-coral" />
+            <span className="text-[11px] uppercase tracking-[0.26em] font-semibold text-studio-teal">
+              Financial Transparency
+            </span>
+          </div>
+          <h1 className="text-4xl sm:text-6xl font-serif text-studio-charcoal font-light leading-[1.08] max-w-3xl">
+            Square Feet Interior <span className="italic text-studio-teal">Cost Estimator</span>
           </h1>
           <p className="text-base text-studio-muted max-w-2xl font-light leading-relaxed">
             Configure your apartment or villa specifications to calculate an indicative cost breakdown backed by verified Architecture Wonders studio rates.

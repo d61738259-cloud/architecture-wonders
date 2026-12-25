@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Phone, MessageSquare, ArrowRight } from 'lucide-react';
+import { Menu, X, Phone, MessageSquare, ArrowUpRight } from 'lucide-react';
 import logo from '../assets/logo.png';
-import { mobileMenuVariant } from '../animations/variants';
+import { LUXE_EASE } from './MotionPrimitives';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -11,14 +11,12 @@ export default function Navbar() {
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 28);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu when route changes
   useEffect(() => {
     setIsMobileOpen(false);
   }, [location.pathname]);
@@ -30,8 +28,7 @@ export default function Navbar() {
     { name: 'Projects', path: '/projects' },
     { name: 'Process', path: '/process' },
     { name: 'Calculator', path: '/calculator' },
-    { name: 'Testimonials', path: '/testimonials' },
-    { name: 'Blog', path: '/blog' },
+    { name: 'Journal', path: '/blog' },
     { name: 'Contact', path: '/contact' },
   ];
 
@@ -43,140 +40,148 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-subtle border-b border-studio-border py-3'
-            : 'bg-white/80 backdrop-blur-sm border-b border-studio-border/60 py-4 sm:py-5'
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          isScrolled ? 'px-3 sm:px-6 pt-3' : 'px-0 pt-0'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          className={`mx-auto transition-all duration-300 ${
+            isScrolled
+              ? 'max-w-6xl glass-navbar border border-studio-border/90 rounded-full shadow-card px-5 sm:px-7 py-2.5'
+              : 'max-w-7xl bg-[#F6F3EE]/95 border-b border-studio-border/60 px-4 sm:px-6 lg:px-8 py-4'
+          }`}
+        >
           <div className="flex items-center justify-between">
-            {/* Business Logo */}
-            <Link to="/" className="flex items-center group">
+            {/* Official Studio Logo */}
+            <Link to="/" className="flex items-center group focus:outline-none">
               <img
                 src={logo}
-                alt="Architecture Wonders Logo"
-                className="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                alt="Architecture Wonders"
+                className={`w-auto object-contain transition-all duration-300 group-hover:scale-[1.03] ${
+                  isScrolled ? 'h-9 sm:h-10' : 'h-10 sm:h-12'
+                }`}
               />
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center space-x-7">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  className={`relative text-xs tracking-widest uppercase transition-colors py-1 ${
-                    isActive(link.path)
-                      ? 'text-studio-charcoal font-semibold'
-                      : 'text-studio-muted hover:text-studio-charcoal'
-                  }`}
-                >
-                  {link.name}
-                  {isActive(link.path) && (
-                    <motion.div
-                      layoutId="activeNavIndicator"
-                      className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-studio-teal"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                </Link>
-              ))}
+            <nav className="hidden lg:flex items-center space-x-1">
+              {navLinks.map((link) => {
+                const active = isActive(link.path);
+                return (
+                  <Link
+                    key={link.name}
+                    to={link.path}
+                    className={`relative px-3.5 py-2 rounded-full text-[11px] tracking-[0.16em] uppercase transition-colors duration-300 font-medium ${
+                      active
+                        ? 'text-studio-teal font-semibold'
+                        : 'text-studio-muted hover:text-studio-charcoal'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="awActiveNavPill"
+                        className="absolute inset-0 rounded-full bg-studio-teal/10 border border-studio-teal/15"
+                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative z-10">{link.name}</span>
+                  </Link>
+                );
+              })}
             </nav>
 
-            {/* Desktop Action Buttons */}
-            <div className="hidden lg:flex items-center space-x-4">
+            {/* Desktop CTA */}
+            <div className="hidden lg:flex items-center space-x-2.5">
               <a
                 href="https://wa.me/916280609005"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 text-studio-muted hover:text-studio-teal transition-colors"
+                className="w-9 h-9 rounded-full border border-studio-border flex items-center justify-center text-studio-teal hover:bg-studio-teal hover:text-white hover:border-studio-teal transition-all duration-300"
                 title="Chat on WhatsApp"
+                aria-label="Chat on WhatsApp"
               >
                 <MessageSquare className="w-4 h-4" />
               </a>
 
               <Link
                 to="/calculator"
-                className="inline-flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider px-4 py-2.5 rounded-none border border-studio-charcoal bg-studio-charcoal text-white hover:bg-studio-teal hover:border-studio-teal transition-all duration-300"
+                className="inline-flex items-center space-x-2 text-[11px] font-semibold uppercase tracking-[0.16em] px-5 py-2.5 rounded-full bg-studio-teal text-studio-white hover:bg-studio-coral transition-all duration-300 shadow-subtle"
               >
-                <span>Calculate Cost</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Estimate Cost</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            {/* Mobile Menu Trigger */}
+            {/* Mobile Controls */}
             <div className="flex items-center space-x-2 lg:hidden">
               <Link
                 to="/calculator"
-                className="text-xs uppercase tracking-wider font-semibold px-3 py-1.5 border border-studio-charcoal text-studio-charcoal"
+                className="text-[10px] uppercase tracking-[0.16em] font-semibold px-3.5 py-2 rounded-full border border-studio-teal/40 text-studio-teal bg-studio-white/80"
               >
                 Estimate
               </Link>
               <button
                 type="button"
                 onClick={() => setIsMobileOpen(!isMobileOpen)}
-                className="p-2 text-studio-charcoal focus:outline-none"
+                className="p-2 rounded-full text-studio-charcoal hover:bg-studio-stone/50 transition-colors"
                 aria-label="Toggle navigation menu"
               >
-                {isMobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Mobile Animated Slide-out Menu */}
+      {/* Full-Screen Architectural Mobile Drawer */}
       <AnimatePresence>
         {isMobileOpen && (
           <motion.div
-            variants={mobileMenuVariant}
-            initial="closed"
-            animate="open"
-            exit="closed"
-            className="fixed inset-0 top-[60px] z-40 bg-white flex flex-col justify-between p-6 overflow-y-auto lg:hidden"
+            initial={{ opacity: 0, clipPath: 'circle(0% at 92% 4%)' }}
+            animate={{ opacity: 1, clipPath: 'circle(150% at 92% 4%)' }}
+            exit={{ opacity: 0, clipPath: 'circle(0% at 92% 4%)' }}
+            transition={{ duration: 0.65, ease: LUXE_EASE }}
+            className="fixed inset-0 z-40 bg-[#204A4D] text-[#FCFBF8] flex flex-col justify-between px-7 pt-28 pb-10 overflow-y-auto lg:hidden architectural-grid-light"
           >
-            <div className="space-y-4 pt-4">
+            <div className="space-y-1">
               {navLinks.map((link, idx) => (
                 <motion.div
                   key={link.name}
-                  initial={{ opacity: 0, x: 20 }}
+                  initial={{ opacity: 0, x: -24 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 * idx, duration: 0.3 }}
+                  transition={{ delay: 0.08 + 0.045 * idx, duration: 0.45, ease: LUXE_EASE }}
                 >
                   <Link
                     to={link.path}
-                    className={`block py-2 text-xl font-serif tracking-wide border-b border-studio-border/50 ${
-                      isActive(link.path)
-                        ? 'text-studio-teal font-semibold'
-                        : 'text-studio-charcoal'
+                    className={`flex items-center justify-between py-3 border-b border-white/15 font-serif text-3xl tracking-wide ${
+                      isActive(link.path) ? 'italic text-[#F4CFC0]' : 'text-[#FCFBF8]'
                     }`}
                   >
-                    {link.name}
+                    <span>{link.name}</span>
+                    <ArrowUpRight className="w-5 h-5 opacity-60" />
                   </Link>
                 </motion.div>
               ))}
             </div>
 
-            <div className="pt-8 border-t border-studio-border space-y-4">
-              <div className="text-xs text-studio-muted">
-                <p className="font-semibold text-studio-charcoal">Studio Location</p>
+            <div className="pt-8 space-y-4">
+              <div className="text-xs text-[#C6D5D4]">
+                <p className="uppercase tracking-[0.22em] text-[#F4CFC0] font-semibold mb-1">Studio</p>
                 <p>Star City Business Plaza, VIP Road, Zirakpur</p>
               </div>
-
-              <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="grid grid-cols-2 gap-3">
                 <a
                   href="tel:+916280609005"
-                  className="flex items-center justify-center space-x-2 py-3 border border-studio-border text-xs uppercase tracking-wider font-medium text-studio-charcoal hover:bg-studio-soft"
+                  className="flex items-center justify-center space-x-2 py-3.5 rounded-full border border-white/25 text-xs uppercase tracking-[0.16em] font-semibold text-white"
                 >
-                  <Phone className="w-3.5 h-3.5 text-studio-teal" />
-                  <span>Call Us</span>
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Call</span>
                 </a>
                 <a
                   href="https://wa.me/916280609005"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center space-x-2 py-3 bg-studio-teal text-white text-xs uppercase tracking-wider font-medium hover:bg-studio-tealDark"
+                  className="flex items-center justify-center space-x-2 py-3.5 rounded-full bg-studio-coral text-white text-xs uppercase tracking-[0.16em] font-semibold"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>WhatsApp</span>

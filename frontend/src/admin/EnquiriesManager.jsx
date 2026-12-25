@@ -290,7 +290,7 @@ export default function EnquiriesManager() {
             {/* Contextual WhatsApp Follow-up CTA */}
             <div className="flex space-x-3">
               <a
-                href={`https://wa.me/${activeEnquiry.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                href={`https://wa.me/${(activeEnquiry.phone || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
                   `Hello ${activeEnquiry.name}, this is Architecture Wonders regarding your enquiry ref ${activeEnquiry.referenceNumber}. We would love to discuss your interior design requirements.`
                 )}`}
                 target="_blank"

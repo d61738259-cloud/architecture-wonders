@@ -7,6 +7,8 @@ export default function ServicesManager() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingService, setEditingService] = useState(null);
+  const [modalError, setModalError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
     title: '',
@@ -36,6 +38,7 @@ export default function ServicesManager() {
 
   const openCreate = () => {
     setEditingService(null);
+    setModalError('');
     setForm({
       title: '',
       shortDescription: '',
@@ -50,6 +53,7 @@ export default function ServicesManager() {
 
   const openEdit = (s) => {
     setEditingService(s);
+    setModalError('');
     setForm({
       title: s.title,
       shortDescription: s.shortDescription,
@@ -63,25 +67,35 @@ export default function ServicesManager() {
   };
 
   const handleSave = async (e) => {
-    e.preventDefault();
+    if (e?.preventDefault) e.preventDefault();
+    setModalError('');
+    if (!form.title?.trim()) {
+      setModalError('Please enter a service title.');
+      return;
+    }
+    setSaving(true);
     const payload = {
       ...form,
-      benefits: form.benefitsText.split('\n').map((b) => b.trim()).filter(Boolean),
+      title: form.title.trim(),
+      shortDescription: form.shortDescription?.trim() || form.title.trim(),
+      fullDescription: form.fullDescription?.trim() || form.shortDescription?.trim() || form.title.trim(),
+      benefits: (form.benefitsText || '').split('\n').map((b) => b.trim()).filter(Boolean),
     };
 
     try {
-      let res;
-      if (editingService) {
-        res = await api.updateService(editingService._id, payload);
-      } else {
-        res = await api.createService(payload);
-      }
-      if (res.success) {
+      const res = editingService
+        ? await api.updateService(editingService._id, payload)
+        : await api.createService(payload);
+      if (res?.success) {
         setIsModalOpen(false);
-        loadServices();
+        await loadServices();
+      } else {
+        setModalError(res?.message || 'Could not save service.');
       }
-    } catch (e) {
-      alert('Error saving service');
+    } catch (err) {
+      setModalError('Error saving service: ' + (err.message || 'Network error.'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -173,6 +187,9 @@ export default function ServicesManager() {
               </button>
             </div>
 
+            {modalError && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs">{modalError}</div>
+            )}
             <form onSubmit={handleSave} className="space-y-4">
               <div>
                 <label className="block uppercase font-semibold text-studio-charcoal mb-1">
@@ -260,9 +277,10 @@ export default function ServicesManager() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-studio-charcoal text-white uppercase font-semibold hover:bg-studio-teal"
+                  disabled={saving}
+                  className="px-5 py-2 bg-studio-charcoal text-white uppercase font-semibold hover:bg-studio-teal disabled:opacity-50"
                 >
-                  Save Service
+                  {saving ? 'Saving...' : 'Save Service'}
                 </button>
               </div>
             </form>

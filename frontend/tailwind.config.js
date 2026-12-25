@@ -8,22 +8,24 @@ export default {
     extend: {
       colors: {
         studio: {
-          white: '#FFFFFF',
-          soft: '#F8F9FA',
-          stone: '#EFECE6',
-          stoneDark: '#E4DFD5',
-          charcoal: '#141718',
-          charcoalLight: '#232627',
-          muted: '#6C7275',
-          border: '#E8E8E3',
-          borderDark: '#D1D1C7',
-          // Brand accent colors derived from official Architecture Wonders logo
-          teal: '#1E5762',
-          tealDark: '#143E46',
-          tealLight: '#EDF5F6',
-          coral: '#D47A60',
-          coralDark: '#B95E46',
-          coralLight: '#FDF1EE',
+          white: '#FCFBF8',      // Pure warm linen
+          canvas: '#F6F3EE',     // Warm chalk limestone
+          soft: '#EFECE5',       // Soft plaster
+          mist: '#E7EEEC',       // Calm botanical sage mist
+          stone: '#E8E1D4',      // Travertine
+          stoneDark: '#D8CEBE',  // Warm sandstone
+          charcoal: '#1D2422',   // Deep warm slate-espresso (not harsh black)
+          charcoalLight: '#2A3330',
+          muted: '#636866',      // Balanced architectural slate grey
+          border: '#E0D9CC',     // Delicate limestone hairline
+          borderDark: '#C9C0B0',
+          // Brand accents harmonized with Architecture Wonders official logo (NO black & gold!)
+          teal: '#204A4D',       // Deep Aegean mineral verdigris
+          tealDark: '#163537',   // Deepest botanical slate
+          tealLight: '#E8F0EF',  // Soft mineral wash
+          coral: '#B46A4E',      // Sun-baked terracotta clay
+          coralDark: '#96533A',  // Rich burnt sienna
+          coralLight: '#F4E8E2', // Warm blush plaster
         },
       },
       fontFamily: {
@@ -33,15 +35,20 @@ export default {
       letterSpacing: {
         tightest: '-0.04em',
         tighter: '-0.02em',
-        wideEditorial: '0.12em',
-        widestEditorial: '0.22em',
+        wideEditorial: '0.14em',
+        widestEditorial: '0.24em',
       },
       boxShadow: {
-        'subtle': '0 2px 10px rgba(0, 0, 0, 0.03)',
-        'elevated': '0 12px 30px rgba(0, 0, 0, 0.06)',
-        'card': '0 4px 20px rgba(0, 0, 0, 0.04)',
+        'subtle': '0 4px 24px rgba(29, 36, 34, 0.04)',
+        'card': '0 12px 40px rgba(29, 36, 34, 0.06)',
+        'elevated': '0 28px 70px rgba(29, 36, 34, 0.11)',
+        'mineral': '0 18px 42px rgba(32, 74, 77, 0.22)',
+        'clay': '0 16px 38px rgba(180, 106, 78, 0.24)',
+      },
+      borderRadius: {
+        'arch': '9999px 9999px 0.25rem 0.25rem',
       },
     },
   },
   plugins: [],
-}
+};

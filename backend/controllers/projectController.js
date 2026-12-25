@@ -1,15 +1,30 @@
 import Project from '../models/Project.js';
 import { isDbConnected, getJsonData, saveJsonData } from '../utils/jsonStore.js';
 
-// Generate slug from title
 const slugify = (text) =>
-  text
+  (text || 'project')
     .toString()
     .toLowerCase()
     .trim()
     .replace(/\s+/g, '-')
     .replace(/[^\w\-]+/g, '')
     .replace(/\-\-+/g, '-');
+
+const sanitizeProjectPayload = (body = {}) => {
+  const clean = { ...body };
+  delete clean._id;
+  delete clean.__v;
+  if (clean.yearCompleted !== undefined) {
+    clean.yearCompleted = Number(clean.yearCompleted) || new Date().getFullYear();
+  }
+  if (clean.areaSqFt !== undefined) {
+    clean.areaSqFt = Number(clean.areaSqFt) || 1200;
+  }
+  if (clean.displayOrder !== undefined) {
+    clean.displayOrder = Number(clean.displayOrder) || 0;
+  }
+  return clean;
+};
 
 // @route GET /api/projects
 export const getProjects = async (req, res, next) => {
@@ -44,7 +59,6 @@ export const getProjects = async (req, res, next) => {
       });
     }
 
-    // JSON file store fallback
     let list = getJsonData('projects').filter((p) => p.isPublished !== false);
     if (category && category !== 'All Projects') {
       list = list.filter((p) => p.category === category);
@@ -78,7 +92,7 @@ export const getProjects = async (req, res, next) => {
   }
 };
 
-// @route GET /api/projects/:slug
+// @route GET /api/projects/slug/:slug
 export const getProjectBySlug = async (req, res, next) => {
   try {
     if (isDbConnected()) {
@@ -98,12 +112,12 @@ export const getProjectBySlug = async (req, res, next) => {
     }
 
     const list = getJsonData('projects');
-    const project = list.find((p) => p.slug === req.params.slug);
+    const project = list.find((p) => p.slug === req.params.slug && p.isPublished !== false);
     if (!project) {
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
     const relatedProjects = list
-      .filter((p) => p.category === project.category && p.slug !== project.slug)
+      .filter((p) => p.category === project.category && p.slug !== project.slug && p.isPublished !== false)
       .slice(0, 3);
 
     res.json({ success: true, project, relatedProjects });
@@ -129,13 +143,14 @@ export const getAllProjectsAdmin = async (req, res, next) => {
 
 export const createProject = async (req, res, next) => {
   try {
-    const projectData = { ...req.body };
-    if (!projectData.slug) {
-      projectData.slug = slugify(projectData.title || 'project');
+    const projectData = sanitizeProjectPayload(req.body);
+    if (!projectData.title || !projectData.title.trim()) {
+      return res.status(400).json({ success: false, message: 'Project title is required.' });
     }
+    projectData.slug = slugify(projectData.slug || projectData.title);
 
     if (isDbConnected()) {
-      let existing = await Project.findOne({ slug: projectData.slug });
+      const existing = await Project.findOne({ slug: projectData.slug });
       if (existing) {
         projectData.slug = `${projectData.slug}-${Date.now()}`;
       }
@@ -147,13 +162,18 @@ export const createProject = async (req, res, next) => {
       });
     }
 
-    // JSON file store fallback
     const list = getJsonData('projects');
+    if (list.some((p) => p.slug === projectData.slug)) {
+      projectData.slug = `${projectData.slug}-${Date.now()}`;
+    }
     const newProj = {
       ...projectData,
       _id: 'p_' + Date.now(),
-      yearCompleted: Number(projectData.yearCompleted) || new Date().getFullYear(),
-      areaSqFt: Number(projectData.areaSqFt) || 1200,
+      yearCompleted: projectData.yearCompleted || new Date().getFullYear(),
+      areaSqFt: projectData.areaSqFt || 1200,
+      isFeatured: Boolean(projectData.isFeatured),
+      isPublished: projectData.isPublished !== false,
+      gallery: Array.isArray(projectData.gallery) ? projectData.gallery : [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -172,8 +192,10 @@ export const createProject = async (req, res, next) => {
 
 export const updateProject = async (req, res, next) => {
   try {
+    const updates = sanitizeProjectPayload(req.body);
+
     if (isDbConnected()) {
-      const project = await Project.findByIdAndUpdate(req.params.id, req.body, {
+      const project = await Project.findByIdAndUpdate(req.params.id, updates, {
         new: true,
         runValidators: true,
       });
@@ -185,12 +207,16 @@ export const updateProject = async (req, res, next) => {
 
     const list = getJsonData('projects');
     const idx = list.findIndex((p) => p._id === req.params.id);
-    if (idx !== -1) {
-      list[idx] = { ...list[idx], ...req.body, updatedAt: new Date().toISOString() };
-      saveJsonData('projects', list);
-      return res.json({ success: true, message: 'Project updated successfully.', project: list[idx] });
+    if (idx === -1) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
     }
-    res.status(404).json({ success: false, message: 'Project not found' });
+    list[idx] = {
+      ...list[idx],
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    saveJsonData('projects', list);
+    res.json({ success: true, message: 'Project updated successfully.', project: list[idx] });
   } catch (error) {
     next(error);
   }
@@ -206,9 +232,12 @@ export const deleteProject = async (req, res, next) => {
       return res.json({ success: true, message: 'Project deleted successfully.' });
     }
 
-    let list = getJsonData('projects');
-    list = list.filter((p) => p._id !== req.params.id);
-    saveJsonData('projects', list);
+    const list = getJsonData('projects');
+    const filtered = list.filter((p) => p._id !== req.params.id);
+    if (filtered.length === list.length) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+    saveJsonData('projects', filtered);
     res.json({ success: true, message: 'Project deleted successfully.' });
   } catch (error) {
     next(error);

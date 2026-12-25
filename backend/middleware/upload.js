@@ -1,6 +1,6 @@
 import multer from 'multer';
 
-// Memory storage for direct Cloudinary streaming or buffer manipulation
+// Memory storage for direct Cloudinary streaming or local Data URI persistence
 const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
@@ -15,7 +15,7 @@ const fileFilter = (req, file, cb) => {
 export const upload = multer({
   storage,
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB limit per image
+    fileSize: 25 * 1024 * 1024, // 25MB limit per high-res image
   },
   fileFilter,
 });

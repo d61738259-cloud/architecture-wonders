@@ -427,7 +427,7 @@ export const api = {
       const query = new URLSearchParams(params).toString();
       const res = await fetch(`${API_BASE_URL}/projects${query ? `?${query}` : ''}`);
       const data = await res.json();
-      if (data?.success && data?.projects?.length > 0) return data;
+      if (res.ok && data?.success) return data;
     } catch (e) {
       // Offline fallback
     }
@@ -483,7 +483,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -511,7 +512,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -546,7 +548,8 @@ export const api = {
         headers: getAuthHeaders(),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -603,7 +606,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -629,7 +633,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -651,7 +656,8 @@ export const api = {
         headers: getAuthHeaders(),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -774,7 +780,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -800,7 +807,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -822,7 +830,8 @@ export const api = {
         headers: getAuthHeaders(),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -841,18 +850,19 @@ export const api = {
     const newEnquiry = {
       _id: 'enq_' + Date.now(),
       referenceNumber: ref,
+      name: payload.name || payload.clientName || 'Studio Inquirer',
       clientName: payload.name || payload.clientName || 'Studio Inquirer',
       phone: payload.phone || '+91 00000 00000',
       email: payload.email || 'client@example.com',
-      city: payload.city || payload.propertyLocation || 'Zirakpur',
-      serviceType: payload.serviceType || payload.serviceRequired || 'Full Home Interiors',
-      areaSqFt: Number(payload.areaSqFt || payload.propertyAreaSqFt || 1500),
-      bhkConfig: payload.bhkConfig || '3BHK',
-      scope: payload.scope || ['Custom Woodwork', 'Modular Kitchen'],
-      designPackage: payload.designPackage || 'premium',
-      estimatedCost: payload.estimatedCost || 1850000,
-      status: 'new',
-      notes: payload.message || payload.notes || 'Inquiry submitted from studio website.',
+      propertyLocation: payload.propertyLocation || payload.city || 'Zirakpur',
+      propertyType: payload.propertyType || 'Residential',
+      propertyCategory: payload.propertyCategory || '3bhk',
+      propertyAreaSqFt: Number(payload.propertyAreaSqFt || payload.areaSqFt || 1500),
+      serviceRequired: payload.serviceRequired || payload.serviceType || 'Full Home Interiors',
+      enquiryType: payload.enquiryType || 'general_contact',
+      status: 'New',
+      message: payload.message || payload.notes || '',
+      internalNotes: [],
       createdAt: new Date().toISOString(),
     };
 
@@ -1009,7 +1019,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -1029,7 +1040,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -1051,7 +1063,8 @@ export const api = {
         headers: getAuthHeaders(),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -1114,7 +1127,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -1139,7 +1153,8 @@ export const api = {
         body: JSON.stringify(data),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }
@@ -1161,7 +1176,8 @@ export const api = {
         headers: getAuthHeaders(),
       });
       const resData = await res.json();
-      if (resData?.success) return resData;
+      if (res.ok && resData?.success) return resData;
+      if (!res.ok && res.status >= 400 && res.status < 500 && resData?.message) return resData;
     } catch (e) {
       // Offline fallback
     }

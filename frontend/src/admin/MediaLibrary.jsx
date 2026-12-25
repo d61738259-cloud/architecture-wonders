@@ -9,6 +9,7 @@ export default function MediaLibrary() {
   const [copiedId, setCopiedId] = useState(null);
   const [altText, setAltText] = useState('');
   const [tags, setTags] = useState('');
+  const [feedback, setFeedback] = useState({ text: '', type: '' });
 
   const loadMedia = async () => {
     try {
@@ -27,8 +28,9 @@ export default function MediaLibrary() {
   }, []);
 
   const handleFileUpload = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
+    setFeedback({ text: '', type: '' });
 
     const formData = new FormData();
     formData.append('image', file);
@@ -38,17 +40,19 @@ export default function MediaLibrary() {
     try {
       setUploading(true);
       const res = await api.uploadMedia(formData);
-      if (res.success) {
+      if (res?.success) {
         setAltText('');
         setTags('');
-        loadMedia();
+        setFeedback({ text: 'Image uploaded successfully.', type: 'success' });
+        await loadMedia();
       } else {
-        alert(res.message || 'Upload failed');
+        setFeedback({ text: res?.message || 'Upload failed. Please try a JPG/PNG/WebP image.', type: 'error' });
       }
     } catch (err) {
-      alert('Upload error');
+      setFeedback({ text: 'Upload error: ' + (err.message || 'Please try again.'), type: 'error' });
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -81,6 +85,17 @@ export default function MediaLibrary() {
 
       {/* Upload Zone */}
       <div className="bg-white border border-studio-border p-6 sm:p-8 space-y-4">
+        {feedback.text && (
+          <div
+            className={`p-3 text-xs border ${
+              feedback.type === 'error'
+                ? 'bg-red-50 text-red-700 border-red-200'
+                : 'bg-green-50 text-green-700 border-green-200'
+            }`}
+          >
+            {feedback.text}
+          </div>
+        )}
         <h2 className="text-sm uppercase tracking-wider font-semibold text-studio-charcoal">
           Upload Image to Cloudinary CDN
         </h2>

@@ -31,13 +31,17 @@ export default function Services() {
         keywords="interior design services zirakpur, modular kitchen services chandigarh, residential architect mohali, turnkey home interiors"
       />
       {/* Header Banner */}
-      <section className="bg-studio-soft border-b border-studio-border py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-4">
-          <span className="text-xs uppercase tracking-widest font-semibold text-studio-teal">
-            Disciplines & Capabilities
-          </span>
-          <h1 className="text-4xl sm:text-6xl font-serif text-studio-charcoal font-light leading-tight max-w-3xl">
-            Comprehensive Architecture & Residential Interior Services
+      <section className="relative bg-gradient-to-br from-studio-mist via-studio-canvas to-studio-coralLight/50 border-b border-studio-border py-20 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden architectural-grid">
+        <div className="pointer-events-none absolute -top-24 right-0 w-[420px] h-[420px] rounded-full orb-clay" />
+        <div className="relative z-10 max-w-7xl mx-auto space-y-5">
+          <div className="inline-flex items-center space-x-3">
+            <span className="w-10 h-[1px] bg-studio-coral" />
+            <span className="text-[11px] uppercase tracking-[0.26em] font-semibold text-studio-teal">
+              Disciplines & Capabilities
+            </span>
+          </div>
+          <h1 className="text-4xl sm:text-6xl font-serif text-studio-charcoal font-light leading-[1.08] max-w-3xl">
+            Comprehensive Architecture & <span className="italic text-studio-teal">Interior Services</span>
           </h1>
           <p className="text-base text-studio-muted max-w-2xl font-light leading-relaxed">
             From initial structural space planning to turnkey modular millwork and lighting design across Zirakpur, Chandigarh, and Mohali.

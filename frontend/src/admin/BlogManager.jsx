@@ -7,6 +7,8 @@ export default function BlogManager() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState(null);
+  const [modalError, setModalError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
     title: '',
@@ -37,6 +39,7 @@ export default function BlogManager() {
 
   const openCreate = () => {
     setEditingArticle(null);
+    setModalError('');
     setForm({
       title: '',
       category: 'Architecture Insights',
@@ -52,6 +55,7 @@ export default function BlogManager() {
 
   const openEdit = (a) => {
     setEditingArticle(a);
+    setModalError('');
     setForm({
       title: a.title,
       category: a.category || 'Architecture Insights',
@@ -66,25 +70,35 @@ export default function BlogManager() {
   };
 
   const handleSave = async (e) => {
-    e.preventDefault();
+    if (e?.preventDefault) e.preventDefault();
+    setModalError('');
+    if (!form.title?.trim()) {
+      setModalError('Please enter an article title.');
+      return;
+    }
+    setSaving(true);
     const payload = {
       ...form,
-      tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      title: form.title.trim(),
+      summary: form.summary?.trim() || form.title.trim(),
+      content: form.content?.trim() || form.summary?.trim() || form.title.trim(),
+      tags: (form.tags || '').split(',').map((t) => t.trim()).filter(Boolean),
     };
 
     try {
-      let res;
-      if (editingArticle) {
-        res = await api.updateArticle(editingArticle._id, payload);
-      } else {
-        res = await api.createArticle(payload);
-      }
-      if (res.success) {
+      const res = editingArticle
+        ? await api.updateArticle(editingArticle._id, payload)
+        : await api.createArticle(payload);
+      if (res?.success) {
         setIsModalOpen(false);
-        loadData();
+        await loadData();
+      } else {
+        setModalError(res?.message || 'Could not save article.');
       }
-    } catch (e) {
-      alert('Error saving article');
+    } catch (err) {
+      setModalError('Error saving article: ' + (err.message || 'Network error.'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -182,6 +196,9 @@ export default function BlogManager() {
               </button>
             </div>
 
+            {modalError && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs">{modalError}</div>
+            )}
             <form onSubmit={handleSave} className="space-y-4">
               <div>
                 <label className="block uppercase font-semibold text-studio-charcoal mb-1">
@@ -293,9 +310,10 @@ export default function BlogManager() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-studio-charcoal text-white uppercase font-semibold hover:bg-studio-teal"
+                  disabled={saving}
+                  className="px-5 py-2 bg-studio-charcoal text-white uppercase font-semibold hover:bg-studio-teal disabled:opacity-50"
                 >
-                  Save Article
+                  {saving ? 'Saving...' : 'Save Article'}
                 </button>
               </div>
             </form>

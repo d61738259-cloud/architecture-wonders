@@ -7,6 +7,8 @@ export default function TestimonialsManager() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [modalError, setModalError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
     clientName: '',
@@ -35,6 +37,7 @@ export default function TestimonialsManager() {
 
   const openCreate = () => {
     setEditingItem(null);
+    setModalError('');
     setForm({
       clientName: '',
       location: 'Zirakpur',
@@ -48,6 +51,7 @@ export default function TestimonialsManager() {
 
   const openEdit = (t) => {
     setEditingItem(t);
+    setModalError('');
     setForm({
       clientName: t.clientName,
       location: t.location || 'Zirakpur',
@@ -60,20 +64,27 @@ export default function TestimonialsManager() {
   };
 
   const handleSave = async (e) => {
-    e.preventDefault();
+    if (e?.preventDefault) e.preventDefault();
+    setModalError('');
+    if (!form.clientName?.trim() || !form.reviewText?.trim()) {
+      setModalError('Please enter both client name and review text.');
+      return;
+    }
+    setSaving(true);
     try {
-      let res;
-      if (editingItem) {
-        res = await api.updateTestimonial(editingItem._id, form);
-      } else {
-        res = await api.createTestimonial(form);
-      }
-      if (res.success) {
+      const res = editingItem
+        ? await api.updateTestimonial(editingItem._id, form)
+        : await api.createTestimonial(form);
+      if (res?.success) {
         setIsModalOpen(false);
-        loadData();
+        await loadData();
+      } else {
+        setModalError(res?.message || 'Could not save testimonial.');
       }
-    } catch (e) {
-      alert('Error saving testimonial');
+    } catch (err) {
+      setModalError('Error saving testimonial: ' + (err.message || 'Network error.'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -175,6 +186,9 @@ export default function TestimonialsManager() {
               </button>
             </div>
 
+            {modalError && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs">{modalError}</div>
+            )}
             <form onSubmit={handleSave} className="space-y-4">
               <div>
                 <label className="block uppercase font-semibold text-studio-charcoal mb-1">
@@ -263,9 +277,10 @@ export default function TestimonialsManager() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-studio-charcoal text-white uppercase font-semibold hover:bg-studio-teal"
+                  disabled={saving}
+                  className="px-5 py-2 bg-studio-charcoal text-white uppercase font-semibold hover:bg-studio-teal disabled:opacity-50"
                 >
-                  Save Testimonial
+                  {saving ? 'Saving...' : 'Save Testimonial'}
                 </button>
               </div>
             </form>
